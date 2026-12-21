@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | Network Monitoring</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <header>
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                N
+            </div>
+
+            <div class="brand-text">
+
+                <h1>
+                    Network Monitoring
+                </h1>
+
+                <span>
+                    Device Management Dashboard
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="header-actions">
+
+    <a href="{{ url_for('history') }}"
+       class="btn btn-secondary">
+
+        Monitoring History
+
+    </a>
+
+    <a href="{{ url_for('logout') }}"
+       class="btn logout">
+
+        Logout
+
+    </a>
+
+</div>
+
+    </header>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ====================================================== -->
+
+    <main class="container">
+
+
+        <!-- =================================================
+             NETWORK OVERVIEW
+        ================================================== -->
+
+        <section class="welcome-section">
+
+            <h2>
+                Network Overview
+            </h2>
+
+            <p>
+                Monitor the availability and performance
+                of your network devices.
+            </p>
+
+        </section>
+
+
+
+        <!-- =================================================
+             SUMMARY CARDS
+        ================================================== -->
+
+        <section class="cards">
+
+
+            <!-- TOTAL DEVICES -->
+
+            <div class="card total-card">
+
+                <div class="card-icon">
+                    🖥️
+                </div>
+
+                <div class="card-content">
+
+                    <span>
+                        Total Devices
+                    </span>
+
+                    <strong>
+                        {{ total }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ONLINE DEVICES -->
+
+            <div class="card online-card">
+
+                <div class="card-icon">
+                    ●
+                </div>
+
+                <div class="card-content">
+
+                    <span>
+                        Online Devices
+                    </span>
+
+                    <strong>
+                        {{ online }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- OFFLINE DEVICES -->
+
+            <div class="card offline-card">
+
+                <div class="card-icon">
+                    !
+                </div>
+
+                <div class="card-content">
+
+                    <span>
+                        Offline Devices
+                    </span>
+
+                    <strong>
+                        {{ offline }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- NETWORK HEALTH -->
+
+            <div class="card health-card">
+
+                <div class="card-icon">
+                    ♥
+                </div>
+
+                <div class="card-content">
+
+                    <span>
+                        Network Health
+                    </span>
+
+                    <strong>
+                        {{ health }}%
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =================================================
+             ACTION BAR
+        ================================================== -->
+
+        <section class="toolbar">
+
+
+            <div class="toolbar-left">
+
+                <a href="{{ url_for('add_device') }}"
+                   class="btn btn-primary">
+
+                    <span>+</span>
+                    Add Device
+
+                </a>
+
+
+                <a href="{{ url_for('refresh') }}"
+                   class="btn btn-secondary">
+
+                    <span>↻</span>
+                    Refresh Status
+
+                </a>
+
+            </div>
+
+
+
+            <!-- SEARCH -->
+
+            <div class="search-box">
+
+                <span class="search-icon">
+                    🔍
+                </span>
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search devices..."
+                    onkeyup="searchDevices()">
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =================================================
+             DEVICES SECTION
+        ================================================== -->
+
+        <section class="section-header">
+
+
+            <div>
+
+                <h2>
+                    Network Devices
+                </h2>
+
+                <p>
+                    Current device monitoring status
+                </p>
+
+            </div>
+
+
+            <div class="device-count">
+
+                {{ total }}
+                device{% if total != 1 %}s{% endif %}
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =================================================
+             DEVICE TABLE
+        ================================================== -->
+
+        <section class="table-container">
+
+            <table id="deviceTable">
+
+
+                <!-- TABLE HEADER -->
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Device
+                        </th>
+
+                        <th>
+                            IP Address
+                        </th>
+
+                        <th>
+                            Type
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                        <th>
+                            Response
+                        </th>
+
+                        <th>
+                            Last Checked
+                        </th>
+
+                        <th>
+                            Action
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+
+                <!-- TABLE BODY -->
+
+                <tbody>
+
+
+                    {% if devices %}
+
+
+                        {% for device in devices %}
+
+                        <tr>
+
+
+                            <!-- DEVICE -->
+
+                            <td>
+
+                                <div class="device-name">
+
+
+                                    <div class="device-avatar">
+
+                                        {% if device["device_type"] == "Router" %}
+
+                                            R
+
+                                        {% elif device["device_type"] == "Switch" %}
+
+                                            S
+
+                                        {% elif device["device_type"] == "Server" %}
+
+                                            SV
+
+                                        {% elif device["device_type"] == "Computer" %}
+
+                                            PC
+
+                                        {% else %}
+
+                                            D
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    <div>
+
+                                        <strong>
+                                            {{ device["name"] }}
+                                        </strong>
+
+                                        <small>
+                                            Network Device
+                                        </small>
+
+                                    </div>
+
+
+                                </div>
+
+                            </td>
+
+
+
+                            <!-- IP ADDRESS -->
+
+                            <td>
+
+                                <span class="ip-address">
+
+                                    {{ device["ip_address"] }}
+
+                                </span>
+
+                            </td>
+
+
+
+                            <!-- TYPE -->
+
+                            <td>
+
+                                <span class="device-type">
+
+                                    {{ device["device_type"] }}
+
+                                </span>
+
+                            </td>
+
+
+
+                            <!-- STATUS -->
+
+                            <td>
+
+
+                                {% if device["status"] == "Online" %}
+
+                                    <span class="status-online">
+
+                                        ONLINE
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-offline">
+
+                                        OFFLINE
+
+                                    </span>
+
+                                {% endif %}
+
+
+                            </td>
+
+
+
+                            <!-- RESPONSE TIME -->
+
+                            <td>
+
+
+                                {% if device["status"] == "Online" %}
+
+                                    <span class="response-time">
+
+                                        {{ device["response_time"] }} ms
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="no-response">
+
+                                        —
+
+                                    </span>
+
+                                {% endif %}
+
+
+                            </td>
+
+
+
+                            <!-- LAST CHECKED -->
+
+                            <td>
+
+                                <span class="last-checked">
+
+                                    {% if device["last_checked"] %}
+
+                                        {{ device["last_checked"] }}
+
+                                    {% else %}
+
+                                        Not checked
+
+                                    {% endif %}
+
+                                </span>
+
+                            </td>
+
+
+
+                            <!-- DELETE -->
+
+                            <td>
+
+                                <a
+                                    href="{{ url_for('delete_device', device_id=device['id']) }}"
+                                    class="delete-button"
+                                    onclick="return confirm('Are you sure you want to delete this device?');">
+
+                                    Delete
+
+                                </a>
+
+                            </td>
+
+
+                        </tr>
+
+                        {% endfor %}
+
+
+                    {% else %}
+
+
+                        <!-- EMPTY STATE -->
+
+                        <tr>
+
+                            <td
+                                colspan="7"
+                                class="empty-state">
+
+
+                                <div class="empty-icon">
+                                    🖥️
+                                </div>
+
+
+                                <h3>
+                                    No Devices Added
+                                </h3>
+
+
+                                <p>
+                                    Add your first network device
+                                    to start monitoring.
+                                </p>
+
+
+                                <a
+                                    href="{{ url_for('add_device') }}"
+                                    class="btn btn-primary">
+
+                                    + Add First Device
+
+                                </a>
+
+
+                            </td>
+
+                        </tr>
+
+
+                    {% endif %}
+
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+
+    </main>
+
+
+
+    <!-- =====================================================
+         SEARCH SCRIPT
+    ====================================================== -->
+
+    <script>
+
+        function searchDevices() {
+
+            const input =
+                document.getElementById("searchInput");
+
+            const filter =
+                input.value.toLowerCase();
+
+            const table =
+                document.getElementById("deviceTable");
+
+            const tbody =
+                table.getElementsByTagName("tbody")[0];
+
+            const rows =
+                tbody.getElementsByTagName("tr");
+
+
+            for (let i = 0; i < rows.length; i++) {
+
+                const text =
+                    rows[i].textContent.toLowerCase();
+
+
+                if (text.includes(filter)) {
+
+                    rows[i].style.display = "";
+
+                } else {
+
+                    rows[i].style.display = "none";
+
+                }
+
+            }
+
+        }
+
+    </script>
+
+
+</body>
+
+</html>

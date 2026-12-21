@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Device | Network Monitoring</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <header>
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                N
+            </div>
+
+            <div class="brand-text">
+
+                <h1>
+                    Network Monitoring
+                </h1>
+
+                <span>
+                    Device Management Dashboard
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="header-actions">
+
+            <a href="{{ url_for('logout') }}"
+               class="btn logout">
+
+                Logout
+
+            </a>
+
+        </div>
+
+    </header>
+
+
+
+    <!-- =====================================================
+         ADD DEVICE FORM
+    ====================================================== -->
+
+    <main class="form-container">
+
+
+        <div class="form-card">
+
+
+            <!-- PAGE HEADING -->
+
+            <h2>
+                Add Network Device
+            </h2>
+
+            <p>
+                Enter the details of the device you want
+                to monitor.
+            </p>
+
+
+
+            <!-- ERROR MESSAGE -->
+
+            {% if error %}
+
+                <div class="error">
+                    {{ error }}
+                </div>
+
+            {% endif %}
+
+
+
+            <!-- FORM -->
+
+            <form method="POST">
+
+
+                <!-- DEVICE NAME -->
+
+                <div class="form-group">
+
+                    <label for="name">
+                        Device Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Example: Router-1"
+                        required>
+
+                </div>
+
+
+
+                <!-- IP ADDRESS -->
+
+                <div class="form-group">
+
+                    <label for="ip_address">
+                        IP Address
+                    </label>
+
+                    <input
+                        type="text"
+                        id="ip_address"
+                        name="ip_address"
+                        placeholder="Example: 192.168.0.1"
+                        required>
+
+                </div>
+
+
+
+                <!-- DEVICE TYPE -->
+
+                <div class="form-group">
+
+                    <label for="device_type">
+                        Device Type
+                    </label>
+
+                    <select
+                        id="device_type"
+                        name="device_type"
+                        required>
+
+                        <option value="Router">
+                            Router
+                        </option>
+
+                        <option value="Switch">
+                            Switch
+                        </option>
+
+                        <option value="Server">
+                            Server
+                        </option>
+
+                        <option value="Computer">
+                            Computer
+                        </option>
+
+                        <option value="Other">
+                            Other
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+
+                <!-- FORM BUTTONS -->
+
+                <div class="form-actions">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary">
+
+                        + Add Device
+
+                    </button>
+
+
+                    <a
+                        href="{{ url_for('dashboard') }}"
+                        class="btn btn-secondary">
+
+                        Cancel
+
+                    </a>
+
+                </div>
+
+
+            </form>
+
+
+        </div>
+
+
+    </main>
+
+
+</body>
+
+</html>

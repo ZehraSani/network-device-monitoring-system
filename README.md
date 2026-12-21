@@ -48,7 +48,7 @@ network-device-monitoring-system/
 
 1. Clone this repository:
 
-   `git clone https://github.com/ZehraSani/network-device-monitoring-system/new/main`
+   `git clone https://github.com/ZehraSani/network-device-monitoring-system.git`
 
 2. Navigate to the project folder.
 

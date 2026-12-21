@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Monitoring History | Network Monitoring</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <header>
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                N
+            </div>
+
+            <div class="brand-text">
+
+                <h1>
+                    Network Monitoring
+                </h1>
+
+                <span>
+                    Device Management Dashboard
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="header-actions">
+
+            <a href="{{ url_for('dashboard') }}"
+               class="btn btn-secondary">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('logout') }}"
+               class="btn logout">
+                Logout
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ====================================================== -->
+
+    <main class="history-container">
+
+        <section class="welcome-section">
+
+            <h2>
+                Monitoring History
+            </h2>
+
+            <p>
+                View the response-time and availability
+                history of your network devices.
+            </p>
+
+        </section>
+
+
+        <!-- =================================================
+             NO DEVICES
+        ================================================== -->
+
+        {% if not devices %}
+
+            <section class="history-empty">
+
+                <div class="empty-icon">
+                    📊
+                </div>
+
+                <h3>
+                    No Devices Available
+                </h3>
+
+                <p>
+                    Add a network device first to view
+                    monitoring history.
+                </p>
+
+                <a href="{{ url_for('add_device') }}"
+                   class="btn btn-primary">
+
+                    + Add Device
+
+                </a>
+
+            </section>
+
+
+        {% else %}
+
+
+        <!-- =================================================
+             DEVICE SELECTOR
+        ================================================== -->
+
+        <section class="history-selector">
+
+            <div>
+
+                <label for="deviceSelect">
+                    Select Device
+                </label>
+
+                <select id="deviceSelect"
+        onchange="changeDevice()"
+        data-selected-id="{{ selected_device.id }}">
+
+    {% for device in devices %}
+
+        <option value="{{ device.id }}">
+
+            {{ device.name }} -
+            {{ device.ip_address }}
+
+        </option>
+
+    {% endfor %}
+
+</select>
+
+            </div>
+
+        </section>
+
+
+        {% if selected_device %}
+
+
+        <!-- =================================================
+             DEVICE INFORMATION
+        ================================================== -->
+
+        <section class="history-info">
+
+            <div class="history-info-card">
+
+                <span>
+                    Device
+                </span>
+
+                <strong>
+                    {{ selected_device.name }}
+                </strong>
+
+            </div>
+
+
+            <div class="history-info-card">
+
+                <span>
+                    IP Address
+                </span>
+
+                <strong>
+                    {{ selected_device.ip_address }}
+                </strong>
+
+            </div>
+
+
+            <div class="history-info-card">
+
+                <span>
+                    Current Status
+                </span>
+
+                {% if selected_device.status == "Online" %}
+
+                    <strong class="history-online">
+                        ONLINE
+                    </strong>
+
+                {% else %}
+
+                    <strong class="history-offline">
+                        OFFLINE
+                    </strong>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="history-info-card">
+
+                <span>
+                    Response Time
+                </span>
+
+                {% if selected_device.status == "Online" %}
+
+                    <strong>
+                        {{ selected_device.response_time }} ms
+                    </strong>
+
+                {% else %}
+
+                    <strong>
+                        —
+                    </strong>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             RESPONSE TIME GRAPH
+        ================================================== -->
+
+        <section class="chart-card">
+
+            <div class="chart-header">
+
+                <div>
+
+                    <h2>
+                        Response Time History
+                    </h2>
+
+                    <p>
+                        Response time recorded during
+                        device monitoring checks.
+                    </p>
+
+                </div>
+
+                <div class="check-count">
+
+                    {{ history_records|length }}
+
+                    Check{% if history_records|length != 1 %}s{% endif %}
+
+                </div>
+
+            </div>
+
+
+            {% if history_records %}
+
+                <div class="chart-wrapper">
+
+                    <canvas id="responseChart"></canvas>
+
+                </div>
+
+            {% else %}
+
+                <div class="history-empty">
+
+                    <div class="empty-icon">
+                        📊
+                    </div>
+
+                    <h3>
+                        No Monitoring History
+                    </h3>
+
+                    <p>
+                        Click "Refresh Status" on the dashboard
+                        to create monitoring records.
+                    </p>
+
+                    <a href="{{ url_for('dashboard') }}"
+                       class="btn btn-primary">
+
+                        Go to Dashboard
+
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- =================================================
+             HISTORY TABLE
+        ================================================== -->
+
+        {% if history_records %}
+
+            <section class="history-table-card">
+
+                <div class="section-header">
+
+                    <div>
+
+                        <h2>
+                            Monitoring Records
+                        </h2>
+
+                        <p>
+                            Detailed history of device checks
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    #
+                                </th>
+
+                                <th>
+                                    Date &amp; Time
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+                                <th>
+                                    Response Time
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for record in history_records|reverse %}
+
+                                <tr>
+
+                                    <td>
+                                        {{ loop.index }}
+                                    </td>
+
+                                    <td>
+                                        {{ record.checked_at }}
+                                    </td>
+
+                                    <td>
+
+                                        {% if record.status == "Online" %}
+
+                                            <span class="status-online">
+                                                ONLINE
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="status-offline">
+                                                OFFLINE
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if record.status == "Online" %}
+
+                                            {{ record.response_time }} ms
+
+                                        {% else %}
+
+                                            —
+
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+
+        {% endif %}
+
+        {% endif %}
+
+    </main>
+
+
+    <!-- =====================================================
+         GRAPH DATA
+    ====================================================== -->
+
+    {% if history_records %}
+
+        <script id="historyData"
+                type="application/json">
+
+            {
+                "labels": {{ labels | tojson }},
+                "responseTimes": {{ response_times | tojson }}
+            }
+
+        </script>
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         JAVASCRIPT
+    ====================================================== -->
+
+    <script>
+
+        function changeDevice() {
+
+    const deviceSelect =
+        document.getElementById("deviceSelect");
+
+    const deviceId =
+        deviceSelect.value;
+
+    window.location.href =
+        "{{ url_for('history') }}"
+        + "?device_id="
+        + encodeURIComponent(deviceId);
+
+}
+
+
+/* Select the current device when the page loads */
+
+const deviceSelect =
+    document.getElementById("deviceSelect");
+
+if (deviceSelect) {
+
+    deviceSelect.value =
+        deviceSelect.dataset.selectedId;
+
+}
+
+
+        const historyDataElement =
+            document.getElementById("historyData");
+
+
+        if (historyDataElement) {
+
+            const historyData =
+                JSON.parse(
+                    historyDataElement.textContent
+                );
+
+
+            const chartCanvas =
+                document.getElementById("responseChart");
+
+
+            if (chartCanvas) {
+
+                new Chart(chartCanvas, {
+
+                    type: "line",
+
+                    data: {
+
+                        labels: historyData.labels,
+
+                        datasets: [
+
+                            {
+
+                                label: "Response Time (ms)",
+
+                                data: historyData.responseTimes,
+
+                                borderWidth: 2,
+
+                                tension: 0.3,
+
+                                fill: false,
+
+                                pointRadius: 4,
+
+                                pointHoverRadius: 6
+
+                            }
+
+                        ]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        scales: {
+
+                            y: {
+
+                                beginAtZero: true,
+
+                                title: {
+
+                                    display: true,
+
+                                    text: "Response Time (ms)"
+
+                                }
+
+                            },
+
+                            x: {
+
+                                title: {
+
+                                    display: true,
+
+                                    text: "Monitoring Time"
+
+                                }
+
+                            }
+
+                        },
+
+                        plugins: {
+
+                            legend: {
+
+                                display: true
+
+                            }
+
+                        }
+
+                    }
+
+                });
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>

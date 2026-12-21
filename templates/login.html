@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | Network Device Monitoring</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="login-page">
+
+    <div class="login-wrapper">
+
+        <!-- Left Side -->
+        <div class="login-info">
+
+            <div class="network-icon">
+                ◉
+            </div>
+
+            <h1>Network Device<br>Monitoring</h1>
+
+            <p>
+                Monitor your network devices,
+                check availability and track
+                response time from one dashboard.
+            </p>
+
+            <div class="feature-list">
+
+                <div class="feature">
+                    <span>✓</span>
+                    <div>
+                        <strong>Real-time Monitoring</strong>
+                        <small>Check device availability</small>
+                    </div>
+                </div>
+
+                <div class="feature">
+                    <span>✓</span>
+                    <div>
+                        <strong>Response Tracking</strong>
+                        <small>Monitor network latency</small>
+                    </div>
+                </div>
+
+                <div class="feature">
+                    <span>✓</span>
+                    <div>
+                        <strong>Device Management</strong>
+                        <small>Add and manage devices</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Login Card -->
+        <div class="login-card">
+
+            <div class="login-heading">
+
+                <div class="login-logo">
+                    N
+                </div>
+
+                <h2>Welcome Back</h2>
+
+                <p>
+                    Sign in to access your monitoring dashboard
+                </p>
+
+            </div>
+
+
+            {% if error %}
+
+                <div class="error">
+                    {{ error }}
+                </div>
+
+            {% endif %}
+
+
+            <form method="POST">
+
+                <div class="input-group">
+
+                    <label for="username">
+                        Username
+                    </label>
+
+                    <div class="input-box">
+
+                        <span class="input-icon">◉</span>
+
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="Enter your username"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <div class="input-box">
+
+                        <span class="input-icon">●</span>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <button type="submit" class="login-button">
+                    Sign In
+                    <span>→</span>
+                </button>
+
+            </form>
+
+
+            <div class="demo-box">
+
+                <span>Demo Credentials</span>
+
+                <strong>admin</strong>
+                <span>/</span>
+                <strong>admin123</strong>
+
+            </div>
+
+
+            <p class="login-footer">
+                Network Device Monitoring System
+            </p>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

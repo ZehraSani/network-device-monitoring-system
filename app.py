@@ -1,3 +1,4 @@
+import os
 from flask import Flask, render_template, request, redirect, url_for, session
 import sqlite3
 import ipaddress
@@ -7,7 +8,10 @@ from datetime import datetime
 
 app = Flask(__name__)
 
-app.secret_key = "network-monitor-secret"
+app.secret_key = os.environ.get("FLASK_SECRET_KEY")
+
+if not app.secret_key:
+    raise RuntimeError("FLASK_SECRET_KEY environment variable is not set")
 
 DATABASE = "devices.db"
 
@@ -164,7 +168,7 @@ def login():
         username = request.form["username"]
         password = request.form["password"]
 
-        if username == "admin" and password == "admin123":
+        if username == os.environ.get("ADMIN_USERNAME") and password == os.environ.get("ADMIN_PASSWORD"):
 
             session["username"] = username
 
@@ -634,9 +638,4 @@ def delete_device(device_id):
 # =========================================================
 
 if __name__ == "__main__":
-
-    init_db()
-
-    app.run(
-        debug=True
-    )
+    app.run(debug=False)
